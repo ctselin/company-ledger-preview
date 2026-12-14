@@ -3,16 +3,17 @@
 *{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#192b39;font:14px Arial,"Microsoft JhengHei",sans-serif}main,header{max-width:1220px;margin:auto;padding:0 4%}header,.row,nav,.flex{display:flex;align-items:center;gap:12px}.row,header{justify-content:space-between}header{height:76px}section{background:white;border-bottom:1px solid #e3e6eb}strong{font-size:21px;letter-spacing:1px}strong i{display:inline-block;background:#005f57;color:#bcf29b;padding:6px 9px;border-radius:11px;margin-right:9px}button,input,select{border:1px solid #dfe4e8;background:white;color:inherit;font:inherit;border-radius:9px;padding:10px 14px;min-width:0}button,select{cursor:pointer}button:hover{filter:brightness(.94)}nav{background:#eff2f4;padding:4px;border-radius:11px;gap:2px}nav button{background:none;border:none;color:#62707c}.on{background:white;color:#006359;box-shadow:0 1px 5px #1232;font-weight:bold}.primary{background:#00665c;color:white;border-color:transparent}small,p{color:#74818b;font-size:13px}h1{font-size:27px;margin:0 0 6px}h2{font-size:17px;margin:0}p{margin:0}.top{margin:30px 0 22px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}article{background:white;border:1px solid #e4e8eb;border-radius:17px;padding:22px;box-shadow:0 3px 6px #12263503}.hero{background:#073e3c;color:white;position:relative;overflow:hidden;border:none}.hero svg{position:absolute;right:0;bottom:0;width:55%;opacity:.55}.hero small{color:#bedcd5}b{font-size:29px;display:block;margin:15px 0 9px;letter-spacing:-1px}.tag,em{display:inline-block;padding:5px 10px;border-radius:7px;background:#e2f6ef;color:#007361;font:13px Arial}.out{background:#fff0e6;color:#ae542b}.charts{grid-template-columns:1.45fr 1fr;margin:16px 0}.bars{height:155px;display:flex;justify-content:space-around;align-items:end;background:repeating-linear-gradient(to top,#edf0f2 0 1px,transparent 1px 38px);margin:14px 0 30px}.bars div{display:flex;height:100%;align-items:end;gap:5px;position:relative}.bars i{width:clamp(7px,1.35vw,21px);border-radius:5px 5px 0 0}.bars small{position:absolute;bottom:-24px;white-space:nowrap;left:50%;transform:translateX(-50%)}.ring{width:142px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center}.ring span{background:white;width:103px;aspect-ratio:1;border-radius:50%;display:grid;place-content:center;text-align:center}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;margin-top:16px;text-align:left}td,th{padding:13px 10px;border-bottom:1px solid #eef0f2}th{background:#f6f8f9;color:#647481;font-size:13px}td:last-child,th:last-child{text-align:right}td button{border:none;padding:4px;color:#00665c}dialog{width:min(500px,95vw);border:none;border-radius:18px;padding:26px;color:inherit}dialog::backdrop{background:#102b3988}form{display:grid;grid-template-columns:1fr 1fr;gap:14px}label>*{display:block;width:100%;margin-top:6px}.wide{grid-column:1/-1}footer{text-align:center;padding:22px;color:#697986}#legend{flex:1;max-width:220px}.flex{flex-wrap:wrap}
 @media(max-width:820px){header,.top,.row{flex-wrap:wrap;height:auto}header{padding-block:14px}nav{order:3;width:100%}nav button{flex:1}.grid{grid-template-columns:1fr}.grid:not(.charts){grid-template-columns:1fr 1fr}.hero{grid-column:1/-1}article{padding:15px}b{font-size:20px}.ring{width:118px}#legend{min-width:125px}#search{width:150px}header small{display:none}}
 form{grid-template-columns:repeat(2,minmax(0,1fr))}dialog{max-height:94dvh;padding:18px}dialog input,dialog select{font-size:16px;padding:9px}.receipt{background:#f2f7f6;border-radius:12px;padding:12px}.receipt p{margin:10px 0;line-height:1.6}.receipt img{width:100%;max-height:235px;object-fit:contain;cursor:zoom-in}.receipt img:active{max-height:none}pre{white-space:pre-wrap;overflow-wrap:anywhere}.receipt details{margin-top:10px}#search{max-width:100%}main{overflow-wrap:anywhere}
+#taxFiles button,#taxFiles details{margin-top:12px}#taxFiles label{display:block;margin-top:10px}#summary401 strong{font-size:16px}#taxFiles summary{cursor:pointer;color:#00665c}#modal p{line-height:1.6}header{min-height:76px;height:auto;flex-wrap:wrap}header button{padding:9px}#linkBook{color:#00665c}#reloadBook{margin:0 3px}footer{line-height:1.6}
 </style>
-<section><header><strong><i>◧</i>雙簿</strong><nav><button onclick="switchTo(0)">TW　台灣公司</button><button onclick="switchTo(1)">US　美國公司</button></nav><div><small>● 本機儲存　</small><button onclick="settings()">帳本設定</button></div></header></section>
-<main><div class="row top"><div><h1 id="titleName"></h1><p id="sub"></p></div><div class="flex"><input type=number min=1900 max=9999 id=year style="width:94px" onchange="if(this.value&&this.validity.valid)render()"><select id=period onchange="render()"></select><button onclick="report()">⇩　匯出報表</button><button class=primary onclick="edit()">拍照／新增帳目</button></div></div>
+<section><header><strong><i>◧</i>雙簿</strong><nav><button onclick="switchTo(0)">TW　台灣公司</button><button onclick="switchTo(1)">US　美國公司</button></nav><div><span><button id=linkBook onclick="connect()">連接私人帳本</button><button id=reloadBook onclick="refresh()" hidden>同步</button></span><button onclick="settings()">帳本設定</button></div></header></section>
+<main><div class="row top"><div><h1 id="titleName"></h1><p id="sub"></p></div><div class="flex"><input type=number min=1900 max=9999 id=year style="width:94px" onchange="if(this.value&&this.validity.valid)render()"><select id=period onchange="render()"></select><button id=vatBtn onclick="vatPanel()">401 核對</button><button onclick="report()">⇩　匯出報表</button><button class=primary onclick="edit()">拍照／新增帳目</button></div></div>
 <div id=stats class=grid></div>
 <div class="grid charts"><article><div class=row><h2>收支趨勢</h2><small><i class=dot style="background:#158579"></i>收入　<i class=dot style="background:#f5ac76"></i>支出</small></div><div class=bars id=bars></div></article>
 <article><h2>支出分布</h2><div class=row style="margin-top:26px"><div class=ring id=ring></div><div id=legend></div></div></article></div>
 <article><div class=row><h2 id=count></h2><div class=flex><input id=search placeholder="搜尋摘要、對象、發票…" oninput="list()"><select id=filter onchange="list()"><option>全部收支</option><option>收入</option><option>支出</option></select></div></div><div class=scroll><table><thead><tr><th>日期<th>摘要<th>交易對象<th>類別<th>收支<th>含稅金額<th>操作</thead><tbody id=rows></tbody></table></div></article>
-<footer>資料僅保存在此瀏覽器，請定期匯出備份。切換裝置不會同步。</footer></main>
+<footer id=storageInfo>資料僅保存在此瀏覽器，請定期匯出備份。切換裝置不會同步。</footer></main>
 <dialog id=modal></dialog>
-<script src="ocr/tesseract.min.js"></script><script>
+<script src="sync.js"></script><script src="vat.js"></script><script src="ocr/tesseract.min.js"></script><script>
 const $=id=>document.getElementById(id), esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),now=new Date(),today=new Date(+now-now.getTimezoneOffset()*60000).toISOString().slice(0,10),pad=n=>String(n).padStart(2,'0'),key='dual-ledger-v1',colors=['#127e72','#80cbbb','#f7b47d','#849abc','#c6b5de','#c4d376'],cats=['專案收入','商品銷售','人事','辦公租金','軟體訂閱','交通差旅','設備材料','其他']
 let company=0,book,data=[],visible=[],sample=true
 $('year').value=now.getFullYear()
@@ -31,20 +32,26 @@ $('period').value=Math.floor(now.getMonth()/(n?1:2))
 $('search').value='';$('filter').selectedIndex=0
 loadBook()}
 function loadBook(){
-book=JSON.parse(localStorage.getItem(key+company)||'null')||{name:company?'美國公司':'台灣公司',id:'',items:[]}
+book=cloud?cloud[company].book:JSON.parse(localStorage.getItem(key+company)||'null')||{name:company?'美國公司':'台灣公司',id:'',items:[]}
 sample=!book.started
 data=sample?demo(company):book.items
 render()}
-function save(next){
+async function save(next){
+if(cloud)return remoteSave(next)
 try{localStorage.setItem(key+company,JSON.stringify(next))}catch{alert('儲存失敗，請確認瀏覽器允許本機儲存。');return}
 $('modal').close();loadBook();return true}
 const money=n=>(company?'$':'NT$')+(n/100).toLocaleString('en-US',{minimumFractionDigits:company?2:0}),sum=(a,t)=>a.reduce((s,x)=>s+(!t||x.type===t?x.amt:0),0),month=x=>+x.date.slice(5,7)-1
 function render(){
+$('vatBtn').hidden=!!company
+$('linkBook').textContent=cloud?'中斷連線':'連接私人帳本'
+$('reloadBook').hidden=!cloud
+$('storageInfo').textContent=cloud?'私人帳本 · 儲存時寫入 GitHub，按同步讀取最新資料。移除的資料仍會保留在版本歷史。':'本機帳本 · 尚未連線，帳目與照片僅存於此瀏覽器。'
+
 let p=+$('period').value,y=$('year').value,w=company?1:2
 visible=data.filter(x=>x.date.slice(0,4)===y&&(p<0||Math.floor(month(x)/w)===p)).sort((a,b)=>b.date.localeCompare(a.date))
 let inc=sum(visible,'收入'),out=sum(visible,'支出')
 $('titleName').textContent=book.name+' · 帳務總覽'
-$('sub').textContent=(company?'USD 美元':'TWD 新台幣')+'　／　'+(sample?'示範資料，新增首筆後自動隱藏':'正式帳本')
+$('sub').textContent=(company?'USD 美元':'TWD 新台幣')+'　／　'+(cloud?'私人 GitHub':sample?'示範資料，新增首筆後自動隱藏':'正式帳本')
 $('stats').innerHTML=[['本期結餘',inc-out,'收入扣除支出'],['↗　本期收入',inc,visible.filter(x=>x.type==='收入').length+' 筆收入'],['↘　本期支出',out,visible.filter(x=>x.type==='支出').length+' 筆支出']].map(([t,v,s],i)=>'<article class="'+(i?'':'hero')+'">'+t+'<b>'+money(v)+'</b><small>'+s+'</small>'+(i?'':'<svg viewBox="0 0 200 120">'+Array.from({length:15},(_,j)=>'<path d="M0 130 Q90 '+(105-j*6)+' 125 '+(100-j*4)+' T220 '+(5-j*3)+'" fill="none" stroke="#85dfbe"/>').join('')+'</svg>')+'</article>').join('')
 let groups=Array.from({length:p<0?12:w*4},(_,i)=>{
 let a=visible.filter(x=>p<0?month(x)===i:(month(x)%w)*4+Math.min(3,Math.floor((+x.date.slice(-2)-1)/7))===i)
@@ -61,14 +68,14 @@ list()}
 function list(){
 let a=visible.filter(x=>(!$('filter').selectedIndex||$('filter').value===x.type)&&Object.values(x).join(' ').toLowerCase().includes($('search').value.toLowerCase()))
 $('count').textContent='交易明細 · '+a.length
-$('rows').innerHTML=a.map(x=>'<tr><td>'+x.date+'<td>'+(x.photoId?'📎 ':'')+esc(x.desc)+'<td>'+esc(x.party)+'<td>'+x.cat+'<td><em class="'+(x.type==='收入'?'':'out')+'">'+x.type+'</em><td>'+money(x.amt)+'<td>'+(sample?'示範':'<button onclick="edit('+data.indexOf(x)+')">編輯</button>')).join('')||'<tr><td colspan=7 style="text-align:center;padding:35px">沒有符合條件的帳目</td>'}
+$('rows').innerHTML=a.map(x=>'<tr><td>'+esc(x.date)+'<td>'+(x.photoId?'📎 ':'')+esc(x.desc)+'<td>'+esc(x.party)+'<td>'+esc(x.cat)+'<td><em class="'+(x.type==='收入'?'':'out')+'">'+esc(x.type)+'</em><td>'+money(x.amt)+'<td>'+(sample?'示範':'<button onclick="edit('+data.indexOf(x)+')">編輯</button>')).join('')||'<tr><td colspan=7 style="text-align:center;padding:35px">沒有符合條件的帳目</td>'}
 function field(t,k,v='',attr=''){return '<label>'+t+'<input name="'+k+'" value="'+esc(v)+'" '+attr+'></label>'}
 function select(t,k,v,opts){return '<label>'+t+'<select name="'+k+'">'+opts.map(o=>'<option '+(v===o?'selected':'')+'>'+o+'</option>').join('')+'</select></label>'}
 function form(t,html,fn,extra=''){
 $('modal').innerHTML='<form><h2 class=wide>'+esc(t)+'</h2>'+html+'<div class="wide row">'+extra+'<button type=button onclick="$(\'modal\').close()">取消</button><button class=primary>儲存</button></div></form>'
 $('modal').querySelector('form').onsubmit=e=>{e.preventDefault();fn(Object.fromEntries(new FormData(e.target)))}
 $('modal').showModal()}
-function settings(){form('帳本設定',field('公司名稱','name',book.name,'required')+field(company?'EIN':'統一編號','id',book.id),v=>save({...book,...v}),sample?'<button type=button onclick="save({...book,started:true})">關閉示範</button>':'')}
+function settings(){form('帳本設定',field('公司名稱','name',book.name,'required')+field(company?'EIN':'統一編號','id',book.id)+(company?'':field('稅籍編號（9 碼）','reg',book.reg)),v=>save({...book,...v}),sample?'<button type=button onclick="save({...book,started:true})">關閉示範</button>':'')}
 function extractReceipt(raw,us){
 const text=raw.normalize('NFKC').replace(/(?<=[\u3400-\u9fff]) +(?=[\u3400-\u9fff])/g,'')
 const v={}, lines=text.split('\n').map(s=>s.trim()).filter(Boolean)
@@ -87,6 +94,7 @@ v.desc=v.party
 v.cat=[[/高鐵|計程車|交通|uber|lyft|旅館|hotel/i,'交通差旅'],[/adobe|軟體|microsoft|subscription/i,'軟體訂閱'],[/五金|建材|hardware|home depot/i,'設備材料']].find(([r])=>r.test(text))?.[1]
 return v}
 function photoStore(id,action,value){
+if(cloud)return remotePhoto(id,action,value)
 return new Promise((resolve,reject)=>{
 const req=indexedDB.open('dual-receipts-v1',1)
 req.onupgradeneeded=()=>req.result.createObjectStore('images')
@@ -97,8 +105,9 @@ const op=action==='put'?s.put(value,id):s[action](id)
 tx.oncomplete=()=>{db.close();resolve(op.result)}
 tx.onabort=()=>{db.close();reject(tx.error)}
 }})}
-const receiptUI='<div class="wide receipt"><div class="flex"><button type=button class=primary onclick="document.getElementById(\'camera\').click()">拍照辨識</button><button type=button onclick="document.getElementById(\'album\').click()">上傳照片</button><input hidden id=camera type=file accept="image/*" capture=environment><input hidden id=album type=file accept="image/*"></div><p id=statusText>AI 在此裝置辨識，照片只存於此瀏覽器。首次需下載模型。</p><img id=receiptImg hidden alt="憑證照片"><div hidden id=photoActions><button type=button id=retry>重新辨識</button> <button type=button id=dropPhoto>移除照片</button></div><details hidden id=rawBlock><summary>查看辨識文字</summary><pre id=rawText></pre></details></div>'
+const receiptUI='<div class="wide receipt"><div class="flex"><button type=button class=primary onclick="document.getElementById(\'camera\').click()">拍照辨識</button><button type=button onclick="document.getElementById(\'album\').click()">上傳照片</button><input hidden id=camera type=file accept="image/*" capture=environment><input hidden id=album type=file accept="image/*"></div><p id=statusText>AI 在此裝置辨識。連線後儲存會將照片寫入私人庫。首次需下載模型。</p><img id=receiptImg hidden alt="憑證照片"><div hidden id=photoActions><button type=button id=retry>重新辨識</button> <button type=button id=dropPhoto>移除照片</button></div><details hidden id=rawBlock><summary>查看辨識文字</summary><pre id=rawText></pre></details></div>'
 function attachReceipt(x){
+if(cloud)$('modal').querySelector('.receipt p').textContent='照片會隨帳目存至私人 GitHub 庫，移除後仍有版本歷史。'
 const f=$('modal').querySelector('form'),msg=$('statusText'),img=$('receiptImg'),btn=f.querySelector('button.primary:not([type])')
 let task=0,worker
 function stop(){task++;worker?.terminate();worker=null}
@@ -157,7 +166,9 @@ finally{btn.disabled=false}}
 }
 function edit(i){
 let x=data[i]||{},attr='type=number required max=99999999999 step='+(company?'0.01':'1')
-form(book.name+' · '+(i==null?'新增帳目':'編輯帳目'),receiptUI+field('日期','date',x.date||today,'type=date required min=1900-01-01 max=9999-12-31')+select('收支','type',x.type,['支出','收入'])+field('摘要','desc',x.desc,'required')+select('類別','cat',x.cat||'其他',cats)+field(company?'總額 USD':'含稅總額 TWD','amt',x.amt/100||'',attr+' min='+(company?'.01':1))+field('內含稅額','tax',x.tax/100||0,attr+' min=0')+field('交易對象','party',x.party)+field(company?'對方稅號':'對方統編','pid',x.pid)+field('發票／憑證號碼','invoice',x.invoice)+field('備註','note',x.note),async v=>{
+form(book.name+' · '+(i==null?'新增帳目':'編輯帳目'),receiptUI+field('日期','date',x.date||today,'type=date required min=1900-01-01 max=9999-12-31')+select('收支','type',x.type,['支出','收入'])+field('摘要','desc',x.desc,'required')+select('類別','cat',x.cat||'其他',cats)+field(company?'總額 USD':'含稅總額 TWD','amt',x.amt/100||'',attr+' min='+(company?'.01':1))+field('內含稅額','tax',x.tax/100||0,attr+' min=0')+field('交易對象','party',x.party)+field(company?'對方稅號':'對方統編','pid',x.pid)+field('發票／憑證號碼','invoice',x.invoice)+field('備註','note',x.note)+taxFields(x),async v=>{
+v.uid=x.uid||crypto.randomUUID();v.digest=x.digest
+if(v.invoice&&data.some(y=>y!==x&&v.type===y.type&&v.invoice.replace(/[- ]/g,'').toUpperCase()===y.invoice?.replace(/[- ]/g,'').toUpperCase())&&!confirm('可能重複的憑證號碼，仍要儲存？'))return
 v.amt=Math.round(v.amt*100);v.tax=Math.round(v.tax*100)
 if(v.tax>v.amt)return alert('稅額超過總額')
 const f=$('modal').querySelector('form')
@@ -170,9 +181,9 @@ if(!f.isConnected||!$('modal').open){photoStore(v.photoId,'delete');return}
 }
 let items=book.items.slice();items[i??items.length]=v
 $('year').value=v.date.slice(0,4);$('period').value=Math.floor(month(v)/(company?1:2));$('search').value='';$('filter').selectedIndex=0
-if(save({...book,items,started:true})){if(x.photoId&&x.photoId!==v.photoId)photoStore(x.photoId,'delete')}
+if(await save({...book,items,started:true})){if(x.photoId&&x.photoId!==v.photoId)photoStore(x.photoId,'delete')}
 else if(v.photoId&&v.photoId!==x.photoId)photoStore(v.photoId,'delete')},i==null?'':'<button type=button onclick="removeItem('+i+')">刪除</button>');attachReceipt(x)}
-function removeItem(i){const id=data[i].photoId;if(confirm('確定刪除此筆帳目與照片？')&&save({...book,items:data.filter((_,j)=>i!==j)})&&id)photoStore(id,'delete')}
+async function removeItem(i){const id=data[i].photoId;if(confirm('確定移除此筆帳目與照片（雲端仍有歷史紀錄）？')&&await save({...book,items:data.filter((_,j)=>i!==j)})&&id)photoStore(id,'delete')}
 function report(){
 if(!visible.length)return alert('此期間沒有帳目')
 let period=$('year').value+'年'+$('period').selectedOptions[0].textContent,currency=company?'USD':'TWD',name=(sample?'示範-':'')+book.name
