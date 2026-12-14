@@ -50,7 +50,7 @@ function downloadTax(name,content){
 }
 function vatPanel(){
  if(company||+$('period').value<0)return alert('請先選擇台灣帳本及雙月期別。')
- if(sample)return alert('示範帳不能申報。請先連接私人帳本或於帳本設定關閉示範。')
+ if(sample)return alert('示範帳不能申報。請先到設定連接私人帳本或儲存公司資料。')
  const y=+$('year').value,p=+$('period').value
  if(y<2024||y>9999||!Number.isInteger(y))return alert('請選擇有效年度（2024 年起）')
  const period=y+' 年 '+(2*p+1)+'–'+(2*p+2)+' 月'

@@ -1,39 +1,43 @@
 const apiRoot='https://api.github.com/repos/ctselin/company-ledger-data'
 let token='',cloud=null,busy=false,rejected=false
-// 金鑰只在使用者勾選後存於此裝置，連線成功才寫入
+// 金鑰存於此裝置，連線成功才寫入，登出才清除
 const tokenKey='dual-ledger-token'
 const savedToken=()=>{try{return localStorage.getItem(tokenKey)||''}catch{return ''}}
 const keepToken=t=>{try{t?localStorage.setItem(tokenKey,t):localStorage.removeItem(tokenKey)}catch{}}
 const encode=val=>btoa(unescape(encodeURIComponent(JSON.stringify(val))))
 async function git(path='',body,raw=false,method=body?'PUT':'GET'){
  const r=await fetch(apiRoot+path,{method,cache:'no-store',redirect:'error',headers:{Authorization:'Bearer '+token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'},body:body?JSON.stringify(body):undefined})
- if(r.status===401){rejected=true;throw Error('GitHub 未接受金鑰。可重新整理再試，或按「連接私人帳本」輸入新金鑰。')}
+ if(r.status===401){rejected=true;throw Error('GitHub 未接受金鑰。可重新整理再試，或到設定輸入新金鑰。')}
  if(!r.ok)throw Error(r.status===409?'帳本已更新，請重新整理後再編輯。':'GitHub '+r.status+'，請檢查網路、金鑰與權限。')
  return raw?r.blob():r.json()
 }
 async function locked(fn){
  if(busy)return
  busy=true
- const f=document.querySelector('dialog form')
+ const f=document.querySelector('dialog')
  document.querySelector('main').inert=document.querySelector('header').inert=true
  if(f)f.inert=true
  try{return await fn()}catch(e){alert(e.message||'連線失敗')}
  finally{busy=false;if(f)f.inert=false;document.querySelector('main').inert=document.querySelector('header').inert=false}
 }
 document.querySelector('dialog').addEventListener('cancel',e=>{if(busy)e.preventDefault()})
-function connect(){
- if(cloud){
- if(confirm('中斷私人帳本並清除此裝置記住的金鑰，回到本機資料？')){keepToken('');token='';cloud=null;loadBook()}return}
- // 被拒絕時保留金鑰，但改為開啟視窗讓使用者可換新
- if(savedToken()&&!rejected)return resume()
- form('連接私人帳本','<p class=wide>僅授權 ctselin/company-ledger-data 的 Contents 讀寫。請勿把金鑰傳到聊天。</p><label class=wide>GitHub 細粒度權杖<input type=password autocomplete=off name=pat required></label><label class=wide><input type=checkbox name=keep checked style="display:inline;width:auto;margin:0 8px 0 0">在這台裝置記住金鑰，下次自動連線（共用電腦請取消勾選）</label><p class=wide>本機帳目不會自動合併。雲端帳目與附件會保留 Git 版本歷史。</p>',v=>refresh(v.pat.trim(),!!v.keep))
+function pill(text){
+ const el=$('syncPill'),state=cloud&&!rejected?'ok':savedToken()||rejected?'warn':''
+ el.className=text?'':state
+ el.textContent=text||(state==='ok'?'☁️ 已連線':state?'⚠️ 未連上':'未連線')
+ el.title=state==='ok'?'按一下同步最新資料':'按一下連線'
 }
-async function resume(){
- if(!savedToken())return
- $('linkBook').textContent='連線中…'
- await refresh(savedToken())
- if(!cloud)render()
+// 已連線就同步；有記住的金鑰就重試；否則（或金鑰被拒絕）到設定輸入
+function pillClick(){
+ if(rejected||!cloud&&!savedToken())return settings()
+ return cloud?refresh():resume()
 }
+function logout(){
+ if(!confirm('這台裝置要登出金鑰嗎？（GitHub 上的資料不會被刪）'))return
+ keepToken('');token='';cloud=null;rejected=false
+ $('modal').close();loadBook()
+}
+async function resume(){if(savedToken())await refresh(savedToken())}
 async function readBook(k){
  const path='/contents/'+k+'.json',r=await git(path)
  const encoded=r.content||(await git('/git/blobs/'+r.sha)).content
@@ -41,15 +45,18 @@ async function readBook(k){
  if(!Array.isArray(book.items))throw Error('帳本格式有誤')
  return {book,path,sha:r.sha}
 }
-async function refresh(t=token,keep){
- return locked(async()=>{
+async function refresh(t=token){
+ if(busy)return
+ pill('🔄 同步中')
+ await locked(async()=>{
  token=t
  if(!(await git()).private)throw Error('資料庫必須為私人')
  const pair=await Promise.all(['tw','us'].map(readBook))
  cloud=pair;rejected=false
- if(keep!==undefined)keepToken(keep?t:'')
+ keepToken(t)
  $('modal').close();$('modal').innerHTML='';loadBook()
  })
+ pill()
 }
 async function remoteSave(next){
  return locked(async()=>{
