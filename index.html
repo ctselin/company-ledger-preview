@@ -13,7 +13,7 @@ form{grid-template-columns:repeat(2,minmax(0,1fr))}dialog{max-height:94dvh;paddi
 <article><div class=row><h2 id=count></h2><div class=flex><input id=search placeholder="搜尋摘要、對象、發票…" oninput="list()"><select id=filter onchange="list()"><option>全部收支</option><option>收入</option><option>支出</option></select></div></div><div class=scroll><table><thead><tr><th>日期<th>摘要<th>交易對象<th>類別<th>收支<th>含稅金額<th>操作</thead><tbody id=rows></tbody></table></div></article>
 <footer id=storageInfo>資料僅保存在此瀏覽器，請定期匯出備份。切換裝置不會同步。</footer></main>
 <dialog id=modal></dialog>
-<script src="sync.js"></script><script src="vat.js"></script><script src="qr.js"></script><script src="ocr/zxing.js"></script><script src="ocr/tesseract.min.js"></script><script>
+<script src="sync.js?v=3"></script><script src="vat.js?v=3"></script><script src="qr.js?v=3"></script><script src="ocr/zxing.js"></script><script src="ocr/tesseract.min.js"></script><script>
 const $=id=>document.getElementById(id), esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),now=new Date(),today=new Date(+now-now.getTimezoneOffset()*60000).toISOString().slice(0,10),pad=n=>String(n).padStart(2,'0'),key='dual-ledger-v1',colors=['#127e72','#80cbbb','#f7b47d','#849abc','#c6b5de','#c4d376'],cats=['專案收入','商品銷售','人事','辦公租金','軟體訂閱','交通差旅','設備材料','其他']
 let company=0,book,data=[],visible=[],sample=true
 $('year').value=now.getFullYear()
@@ -46,6 +46,7 @@ $('vatBtn').hidden=!!company
 $('linkBook').textContent=cloud?'中斷連線':'連接私人帳本'
 $('reloadBook').hidden=!cloud
 $('storageInfo').textContent=cloud?'私人帳本 · 儲存時寫入 GitHub，按同步讀取最新資料。移除的資料仍會保留在版本歷史。':'本機帳本 · 尚未連線，帳目與照片僅存於此瀏覽器。'
+$('storageInfo').textContent+=(savedToken()?' 此裝置已記住金鑰。':' 此裝置未記住金鑰。')+'（版本 3）'
 
 let p=+$('period').value,y=$('year').value,w=company?1:2
 visible=data.filter(x=>x.date.slice(0,4)===y&&(p<0||Math.floor(month(x)/w)===p)).sort((a,b)=>b.date.localeCompare(a.date))
