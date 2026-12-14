@@ -1,2 +1,4 @@
 Tesseract.js and Tesseract.js-core (Apache 2.0) https://github.com/naptha/tesseract.js
 English and Traditional Chinese traineddata (Apache 2.0) https://github.com/tesseract-ocr/tessdata_fast
+zxing-wasm 3.1.9 (MIT) https://github.com/Sec-ant/zxing-wasm
+zxing-cpp (Apache 2.0, see LICENSE-core for license text) https://github.com/zxing-cpp/zxing-cpp

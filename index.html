@@ -13,7 +13,7 @@ form{grid-template-columns:repeat(2,minmax(0,1fr))}dialog{max-height:94dvh;paddi
 <article><div class=row><h2 id=count></h2><div class=flex><input id=search placeholder="搜尋摘要、對象、發票…" oninput="list()"><select id=filter onchange="list()"><option>全部收支</option><option>收入</option><option>支出</option></select></div></div><div class=scroll><table><thead><tr><th>日期<th>摘要<th>交易對象<th>類別<th>收支<th>含稅金額<th>操作</thead><tbody id=rows></tbody></table></div></article>
 <footer id=storageInfo>資料僅保存在此瀏覽器，請定期匯出備份。切換裝置不會同步。</footer></main>
 <dialog id=modal></dialog>
-<script src="sync.js"></script><script src="vat.js"></script><script src="ocr/tesseract.min.js"></script><script>
+<script src="sync.js"></script><script src="vat.js"></script><script src="qr.js"></script><script src="ocr/zxing.js"></script><script src="ocr/tesseract.min.js"></script><script>
 const $=id=>document.getElementById(id), esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),now=new Date(),today=new Date(+now-now.getTimezoneOffset()*60000).toISOString().slice(0,10),pad=n=>String(n).padStart(2,'0'),key='dual-ledger-v1',colors=['#127e72','#80cbbb','#f7b47d','#849abc','#c6b5de','#c4d376'],cats=['專案收入','商品銷售','人事','辦公租金','軟體訂閱','交通差旅','設備材料','其他']
 let company=0,book,data=[],visible=[],sample=true
 $('year').value=now.getFullYear()
@@ -105,9 +105,9 @@ const op=action==='put'?s.put(value,id):s[action](id)
 tx.oncomplete=()=>{db.close();resolve(op.result)}
 tx.onabort=()=>{db.close();reject(tx.error)}
 }})}
-const receiptUI='<div class="wide receipt"><div class="flex"><button type=button class=primary onclick="document.getElementById(\'camera\').click()">拍照辨識</button><button type=button onclick="document.getElementById(\'album\').click()">上傳照片</button><input hidden id=camera type=file accept="image/*" capture=environment><input hidden id=album type=file accept="image/*"></div><p id=statusText>AI 在此裝置辨識。連線後儲存會將照片寫入私人庫。首次需下載模型。</p><img id=receiptImg hidden alt="憑證照片"><div hidden id=photoActions><button type=button id=retry>重新辨識</button> <button type=button id=dropPhoto>移除照片</button></div><details hidden id=rawBlock><summary>查看辨識文字</summary><pre id=rawText></pre></details></div>'
+const receiptUI='<div class="wide receipt"><div class="flex"><button type=button class=primary onclick="document.getElementById(\'camera\').click()">拍照辨識</button><button type=button onclick="document.getElementById(\'album\').click()">上傳照片</button><input hidden id=camera type=file accept="image/*" capture=environment><input hidden id=album type=file accept="image/*"></div><p id=statusText>電子發票優先讀取 QR Code，其他收據用文字辨識，皆在此裝置處理。連線後儲存會將照片寫入私人庫。</p><img id=receiptImg hidden alt="憑證照片"><div hidden id=photoActions><button type=button id=retry>重新辨識</button> <button type=button id=dropPhoto>移除照片</button></div><details hidden id=rawBlock><summary>查看辨識文字</summary><pre id=rawText></pre></details></div>'
 function attachReceipt(x){
-if(cloud)$('modal').querySelector('.receipt p').textContent='照片會隨帳目存至私人 GitHub 庫，移除後仍有版本歷史。'
+if(cloud)$('modal').querySelector('.receipt p').textContent='電子發票優先讀取 QR Code。照片會隨帳目存至私人 GitHub 庫，移除後仍有版本歷史。'
 const f=$('modal').querySelector('form'),msg=$('statusText'),img=$('receiptImg'),btn=f.querySelector('button.primary:not([type])')
 let task=0,worker
 function stop(){task++;worker?.terminate();worker=null}
@@ -116,15 +116,23 @@ function show(src){img.hidden=$('photoActions').hidden=!src;img.src=src||'';f.ph
 if(x.photoId){
 btn.disabled=true
 photoStore(x.photoId,'get').then(src=>{if(f.isConnected&&src)show(src)}).catch(()=>msg.textContent='照片載入失敗').finally(()=>btn.disabled=false)}
-$('dropPhoto').onclick=()=>{stop();show(null);$('rawBlock').hidden=true;msg.textContent='儲存後移除照片，請核對已填欄位。'}
+$('dropPhoto').onclick=()=>{stop();show(null);f.photoChanged=true;$('rawBlock').hidden=true;msg.textContent='儲存後移除照片，請核對已填欄位。'}
 $('retry').onclick=scan
 async function scan(){
 stop()
 const n=task,base=new URL('ocr/',location.href).href
-msg.textContent='載入 AI 模型中… 可先手動填寫。'
 $('rawBlock').hidden=true
 let timer
 try{
+if(!company){
+msg.textContent='讀取 QR Code 中…'
+let found=[],limit
+try{found=await Promise.race([readInvoices(img),new Promise((_,fail)=>limit=setTimeout(()=>fail(Error()),15000))])}catch{}finally{clearTimeout(limit)}
+if(n!==task)return
+if(found.length>1){msg.textContent='照片中有 '+found.length+' 張發票，請一次拍一張。';return}
+if(found.length){msg.textContent=fillInvoice(f,found[0],x);return}
+}
+msg.textContent='載入文字辨識模型中… 可先手動填寫。'
 const timeout=new Promise((_,fail)=>timer=setTimeout(()=>fail(Error()),90000))
 const job=Tesseract.createWorker(company?'eng':'chi_tra+eng',1,{workerPath:base+'worker.min.js',corePath:base,langPath:base,logger:m=>{if(n===task&&m.status==='recognizing text')msg.textContent='辨識中 '+Math.round(m.progress*100)+'%'}})
 job.then(w=>{if(n!==task)w.terminate()},()=>{})
@@ -159,8 +167,8 @@ if(n!==task)return
 const canvas=document.createElement('canvas'),scale=Math.min(1,2000/Math.max(im.width,im.height))
 canvas.width=im.width*scale;canvas.height=im.height*scale
 const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,0,0,canvas.width,canvas.height)
-for(const el of f.elements)if(el.name&&!el.dataset.manual&&!x.date)el.value=el.defaultValue??(el.name==='cat'?'其他':'支出')
-show(canvas.toDataURL('image/jpeg',.86));scan()
+for(const el of f.elements)if(el.name&&!el.dataset.manual&&!x.date){if(el.options)el.selectedIndex=Math.max(0,[...el.options].findIndex(o=>o.defaultSelected));else el.value=el.defaultValue}
+show(canvas.toDataURL('image/jpeg',.86));f.photoChanged=true;scan()
 }catch{msg.textContent='無法開啟此照片，請改用 JPG 或 PNG。'}
 finally{btn.disabled=false}}
 }
@@ -171,8 +179,9 @@ v.uid=x.uid||crypto.randomUUID();v.digest=x.digest
 if(v.invoice&&data.some(y=>y!==x&&v.type===y.type&&v.invoice.replace(/[- ]/g,'').toUpperCase()===y.invoice?.replace(/[- ]/g,'').toUpperCase())&&!confirm('可能重複的憑證號碼，仍要儲存？'))return
 v.amt=Math.round(v.amt*100);v.tax=Math.round(v.tax*100)
 if(v.tax>v.amt)return alert('稅額超過總額')
+if(!company&&v.tax&&v.vat!=='只記內帳'&&Math.round((v.amt-v.tax)/2000)*100!==v.tax&&!confirm('稅額 '+money(v.tax)+' 與 5% 不符，依總額推算約為 '+money(Math.round(v.amt/2100)*100)+'。請核對收據，仍要儲存？'))return
 const f=$('modal').querySelector('form')
-if(f.photo===undefined)v.photoId=x.photoId
+if(!f.photoChanged)v.photoId=x.photoId
 else if(f.photo){
 v.photoId=company+'-'+crypto.randomUUID()
 f.inert=true
