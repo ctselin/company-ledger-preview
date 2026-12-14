@@ -1,8 +1,13 @@
 const apiRoot='https://api.github.com/repos/ctselin/company-ledger-data'
 let token='',cloud=null,busy=false
+// 金鑰只在使用者勾選後存於此裝置，連線成功才寫入
+const tokenKey='dual-ledger-token'
+const savedToken=()=>{try{return localStorage.getItem(tokenKey)||''}catch{return ''}}
+const keepToken=t=>{try{t?localStorage.setItem(tokenKey,t):localStorage.removeItem(tokenKey)}catch{}}
 const encode=val=>btoa(unescape(encodeURIComponent(JSON.stringify(val))))
 async function git(path='',body,raw=false,method=body?'PUT':'GET'){
  const r=await fetch(apiRoot+path,{method,cache:'no-store',redirect:'error',headers:{Authorization:'Bearer '+token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'},body:body?JSON.stringify(body):undefined})
+ if(r.status===401){keepToken('');throw Error('金鑰已失效或有誤，請重新連接私人帳本。')}
  if(!r.ok)throw Error(r.status===409?'帳本已更新，請重新整理後再編輯。':'GitHub '+r.status+'，請檢查網路、金鑰與權限。')
  return raw?r.blob():r.json()
 }
@@ -18,8 +23,15 @@ async function locked(fn){
 document.querySelector('dialog').addEventListener('cancel',e=>{if(busy)e.preventDefault()})
 function connect(){
  if(cloud){
- if(confirm('中斷私人帳本，回到本機資料？')){token='';cloud=null;loadBook()}return}
- form('連接私人帳本','<p class=wide>僅授權 ctselin/company-ledger-data 的 Contents 讀寫。金鑰只留在這個分頁記憶體，重新載入需再連線。請勿把金鑰傳到聊天。</p><label class=wide>GitHub 細粒度權杖<input type=password autocomplete=off name=pat required></label><p class=wide>本機帳目不會自動合併。雲端帳目與附件會保留 Git 版本歷史。</p>',v=>refresh(v.pat.trim()))
+ if(confirm('中斷私人帳本並清除此裝置記住的金鑰，回到本機資料？')){keepToken('');token='';cloud=null;loadBook()}return}
+ if(savedToken())return resume()
+ form('連接私人帳本','<p class=wide>僅授權 ctselin/company-ledger-data 的 Contents 讀寫。請勿把金鑰傳到聊天。</p><label class=wide>GitHub 細粒度權杖<input type=password autocomplete=off name=pat required></label><label class=wide><input type=checkbox name=keep checked style="display:inline;width:auto;margin:0 8px 0 0">在這台裝置記住金鑰，下次自動連線（共用電腦請取消勾選）</label><p class=wide>本機帳目不會自動合併。雲端帳目與附件會保留 Git 版本歷史。</p>',v=>refresh(v.pat.trim(),!!v.keep))
+}
+async function resume(){
+ if(!savedToken())return
+ $('linkBook').textContent='連線中…'
+ await refresh(savedToken())
+ if(!cloud)render()
 }
 async function readBook(k){
  const path='/contents/'+k+'.json',r=await git(path)
@@ -28,12 +40,13 @@ async function readBook(k){
  if(!Array.isArray(book.items))throw Error('帳本格式有誤')
  return {book,path,sha:r.sha}
 }
-async function refresh(t=token){
+async function refresh(t=token,keep){
  return locked(async()=>{
  token=t
  if(!(await git()).private)throw Error('資料庫必須為私人')
  const pair=await Promise.all(['tw','us'].map(readBook))
  cloud=pair
+ if(keep!==undefined)keepToken(keep?t:'')
  $('modal').close();$('modal').innerHTML='';loadBook()
  })
 }
